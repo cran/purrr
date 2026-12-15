@@ -31,15 +31,11 @@ walk(.x, .f, ..., .progress = FALSE)
 \itemize{
 \item A named function, e.g. \code{mean}.
 \item An anonymous function, e.g. \verb{\\(x) x + 1} or \code{function(x) x + 1}.
-\item A formula, e.g. \code{~ .x + 1}. Use \code{.x} to refer to the first
-argument. No longer recommended.
 \item A string, integer, or list, e.g. \code{"idx"}, \code{1}, or \code{list("idx", 1)} which
 are shorthand for \verb{\\(x) pluck(x, "idx")}, \verb{\\(x) pluck(x, 1)}, and
 \verb{\\(x) pluck(x, "idx", 1)} respectively. Optionally supply \code{.default} to
 set a default value if the indexed element is \code{NULL} or does not exist.
 }
-
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
 Wrap a function with \code{\link[=in_parallel]{in_parallel()}} to declare that it should be performed
 in parallel. See \code{\link[=in_parallel]{in_parallel()}} for more details.
@@ -101,6 +97,18 @@ most types of simple vectors like Date, POSIXct, factors, etc.
 the input \code{.x}.
 }
 }
+\details{
+\code{.f} is called once for each element of \code{.x}, as
+\verb{.f(.x[[1]], ...), .f(.x[[2]], ...), ...}.
+
+Note in particular that:
+\itemize{
+\item \code{.x} is subset with \code{[[}, using the \code{[[} method if \code{x} has one.
+\item The names of \code{.x} are not passed to \code{.f}. If you need them, use
+\code{\link[=imap]{imap()}}.
+\item If \code{.f} is a function, \code{...} are passed to it on every call, unchanged.
+}
+}
 \examples{
 # Compute normal distributions from an atomic vector
 1:10 |>
@@ -155,7 +163,7 @@ mtcars |>
   map(summary) |>
   map_dbl("r.squared")
 
-\dontshow{if (interactive() && rlang::is_installed("mirai") && rlang::is_installed("carrier")) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Run in interactive sessions only as spawns additional processes
 
 # To use parallelized map:
@@ -190,13 +198,13 @@ mirai::daemons(0)
 \code{\link[=map_if]{map_if()}} for applying a function to only those elements
 of \code{.x} that meet a specified condition.
 
-Other map variants: 
-\code{\link{imap}()},
-\code{\link{lmap}()},
-\code{\link{map2}()},
-\code{\link{map_depth}()},
-\code{\link{map_if}()},
-\code{\link{modify}()},
-\code{\link{pmap}()}
+Other map variants:
+\code{\link[=imap]{imap()}},
+\code{\link[=lmap]{lmap()}},
+\code{\link[=map2]{map2()}},
+\code{\link[=map_depth]{map_depth()}},
+\code{\link[=map_if]{map_if()}},
+\code{\link[=modify]{modify()}},
+\code{\link[=pmap]{pmap()}}
 }
 \concept{map variants}

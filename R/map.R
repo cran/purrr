@@ -23,14 +23,10 @@
 #'
 #'   * A named function, e.g. `mean`.
 #'   * An anonymous function, e.g. `\(x) x + 1` or `function(x) x + 1`.
-#'   * A formula, e.g. `~ .x + 1`. Use `.x` to refer to the first
-#'     argument. No longer recommended.
 #'   * A string, integer, or list, e.g. `"idx"`, `1`, or `list("idx", 1)` which
 #'     are shorthand for `\(x) pluck(x, "idx")`, `\(x) pluck(x, 1)`, and
 #'     `\(x) pluck(x, "idx", 1)` respectively. Optionally supply `.default` to
 #'     set a default value if the indexed element is `NULL` or does not exist.
-#'
-#'   `r lifecycle::badge("experimental")`
 #'
 #'   Wrap a function with [in_parallel()] to declare that it should be performed
 #'   in parallel. See [in_parallel()] for more details.
@@ -73,6 +69,16 @@
 #'
 #' Any errors thrown by `.f` will be wrapped in an error with class
 #' [purrr_error_indexed].
+#' @details
+#' `.f` is called once for each element of `.x`, as
+#' `.f(.x[[1]], ...), .f(.x[[2]], ...), ...`.
+#'
+#' Note in particular that:
+#'
+#' * `.x` is subset with `[[`, using the `[[` method if `x` has one.
+#' * The names of `.x` are not passed to `.f`. If you need them, use
+#'   [imap()].
+#' * If `.f` is a function, `...` are passed to it on every call, unchanged.
 #' @export
 #' @family map variants
 #' @seealso [map_if()] for applying a function to only those elements
@@ -131,7 +137,7 @@
 #'   map(summary) |>
 #'   map_dbl("r.squared")
 #'
-#' @examplesIf interactive() && rlang::is_installed("mirai") && rlang::is_installed("carrier")
+#' @examplesIf interactive()
 #' # Run in interactive sessions only as spawns additional processes
 #'
 #' # To use parallelized map:
@@ -162,31 +168,31 @@
 #' mirai::daemons(0)
 #'
 map <- function(.x, .f, ..., .progress = FALSE) {
-  map_("list", .x, .f, ..., .progress = .progress)
+  map_(.type = "list", .x, .f, ..., .progress = .progress)
 }
 
 #' @rdname map
 #' @export
 map_lgl <- function(.x, .f, ..., .progress = FALSE) {
-  map_("logical", .x, .f, ..., .progress = .progress)
+  map_(.type = "logical", .x, .f, ..., .progress = .progress)
 }
 
 #' @rdname map
 #' @export
 map_int <- function(.x, .f, ..., .progress = FALSE) {
-  map_("integer", .x, .f, ..., .progress = .progress)
+  map_(.type = "integer", .x, .f, ..., .progress = .progress)
 }
 
 #' @rdname map
 #' @export
 map_dbl <- function(.x, .f, ..., .progress = FALSE) {
-  map_("double", .x, .f, ..., .progress = .progress)
+  map_(.type = "double", .x, .f, ..., .progress = .progress)
 }
 
 #' @rdname map
 #' @export
 map_chr <- function(.x, .f, ..., .progress = FALSE) {
-  map_("character", .x, .f, ..., .progress = .progress)
+  map_(.type = "character", .x, .f, ..., .progress = .progress)
 }
 
 map_ <- function(
@@ -198,14 +204,15 @@ map_ <- function(
   .purrr_user_env = caller_env(2),
   .purrr_error_call = caller_env()
 ) {
-  .progress <- as_progress(
-    .progress,
-    user_env = .purrr_user_env,
-    caller_env = .purrr_error_call
-  )
-
   .x <- vctrs_vec_compat(.x, .purrr_user_env)
   vec_assert(.x, arg = ".x", call = .purrr_error_call)
+
+  .progress <- as_progress(
+    .progress,
+    total = vec_size(.x),
+    user_env = .purrr_user_env,
+    error_call = .purrr_error_call
+  )
 
   if (running_in_parallel(.f)) {
     return(mmap_(.x, .f, .progress, .type, .purrr_error_call, ...))
@@ -221,7 +228,16 @@ map_ <- function(
     i = i,
     names = names,
     error_call = .purrr_error_call,
-    call_with_cleanup(map_impl, environment(), .type, .progress, n, names, i)
+    .Call(
+      map_impl,
+      .x,
+      environment(),
+      .type,
+      .progress,
+      n,
+      names,
+      i
+    )
   )
 }
 
@@ -235,8 +251,10 @@ mmap_ <- function(.x, .f, .progress, .type, error_call, ...) {
 
   m <- mirai::mirai_map(.x, .f)
 
-  options <- if (isFALSE(.progress)) {
+  options <- if (is.null(.progress)) {
     ".stop"
+  } else if (inherits(.progress, "purrr_progress_bar")) {
+    list(.stop = TRUE, .progress = set_names(1L, .progress$id))
   } else if (is.logical(.progress)) {
     c(".stop", ".progress")
   } else if (is.character(.progress) || is.list(.progress)) {
@@ -317,6 +335,11 @@ with_parallel_indexed_errors <- function(
     expr,
     error = function(cnd) {
       location <- cnd$location
+      if (is.null(location)) {
+        # Not a task error (e.g. a failure while collecting results),
+        # so rethrow as-is to preserve the message
+        cli::cli_abort("Parallel failure", parent = cnd, call = error_call)
+      }
       iname <- cnd$name
       cli::cli_abort(
         c(

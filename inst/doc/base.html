@@ -816,7 +816,7 @@ output, but not the returned values?</p>
 <span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>  <span class="fu">hist</span>(s, <span class="at">xlab =</span> <span class="st">&quot;value&quot;</span>, <span class="at">main =</span> <span class="st">&quot;&quot;</span>)</span>
 <span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>}))</span></code></pre></div></li>
 <li><p>In purrr, we can use <code>walk()</code>.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">walk</span>(samples, <span class="sc">~</span> <span class="fu">hist</span>(.x, <span class="at">xlab =</span> <span class="st">&quot;value&quot;</span>, <span class="at">main =</span> <span class="st">&quot;&quot;</span>))</span></code></pre></div></li>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">walk</span>(samples, \(.x) <span class="fu">hist</span>(.x, <span class="at">xlab =</span> <span class="st">&quot;value&quot;</span>, <span class="at">main =</span> <span class="st">&quot;&quot;</span>))</span></code></pre></div></li>
 </ul>
 </div>
 <div id="pipes" class="section level3">

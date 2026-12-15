@@ -11,7 +11,6 @@ slowly(f, rate = rate_delay(), quiet = TRUE)
 \itemize{
 \item A named function, e.g. \code{mean}.
 \item An anonymous function, e.g. \verb{\\(x) x + 1} or \code{function(x) x + 1}.
-\item A formula, e.g. \code{~ .x + 1}. No longer recommended.
 }}
 
 \item{rate}{A \link[=rate-helpers]{rate} object. Defaults to a constant delay.}
@@ -43,14 +42,14 @@ slow_runif <- slowly(\(x) runif(1), rate = rate, quiet = FALSE)
 out <- map(1:5, slow_runif)
 }
 \seealso{
-Other adverbs: 
-\code{\link{auto_browse}()},
-\code{\link{compose}()},
-\code{\link{insistently}()},
-\code{\link{negate}()},
-\code{\link{partial}()},
-\code{\link{possibly}()},
-\code{\link{quietly}()},
-\code{\link{safely}()}
+Other adverbs:
+\code{\link[=auto_browse]{auto_browse()}},
+\code{\link[=compose]{compose()}},
+\code{\link[=insistently]{insistently()}},
+\code{\link[=negate]{negate()}},
+\code{\link[=partial]{partial()}},
+\code{\link[=possibly]{possibly()}},
+\code{\link[=quietly]{quietly()}},
+\code{\link[=safely]{safely()}}
 }
 \concept{adverbs}

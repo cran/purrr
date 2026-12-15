@@ -32,12 +32,7 @@ of length 1 will be recycled to the length of the other.}
 \itemize{
 \item A named function.
 \item An anonymous function, e.g. \verb{\\(x, y) x + y} or \code{function(x, y) x + y}.
-\item A formula, e.g. \code{~ .x + .y}. Use \code{.x} to refer to the current
-element of \code{x} and \code{.y} to refer to the current element of \code{y}.
-No longer recommended.
 }
-
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
 Wrap a function with \code{\link[=in_parallel]{in_parallel()}} to declare that it should be performed
 in parallel. See \code{\link[=in_parallel]{in_parallel()}} for more details.
@@ -87,6 +82,16 @@ Any errors thrown by \code{.f} will be wrapped in an error with class
 These functions are variants of \code{\link[=map]{map()}} that iterate over two arguments at
 a time.
 }
+\details{
+\code{.f} is called once for each position in \code{.x} and \code{.y}, as
+\verb{.f(.x[[1]], .y[[1]], ...), .f(.x[[2]], .y[[2]], ...), ...}.
+
+Note in particular that:
+\itemize{
+\item \code{.x} and \code{.y} are subset with \code{[[}, using the \code{[[} method if they have one.
+\item The names of \code{.x} and \code{.y} are not passed to \code{.f}.
+}
+}
 \examples{
 x <- list(1, 1, 1)
 y <- list(10, 20, 30)
@@ -101,13 +106,13 @@ mods <- by_cyl |> map(\(df) lm(mpg ~ wt, data = df))
 map2(mods, by_cyl, predict)
 }
 \seealso{
-Other map variants: 
-\code{\link{imap}()},
-\code{\link{lmap}()},
-\code{\link{map}()},
-\code{\link{map_depth}()},
-\code{\link{map_if}()},
-\code{\link{modify}()},
-\code{\link{pmap}()}
+Other map variants:
+\code{\link[=imap]{imap()}},
+\code{\link[=lmap]{lmap()}},
+\code{\link[=map]{map()}},
+\code{\link[=map_depth]{map_depth()}},
+\code{\link[=map_if]{map_if()}},
+\code{\link[=modify]{modify()}},
+\code{\link[=pmap]{pmap()}}
 }
 \concept{map variants}

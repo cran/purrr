@@ -19,14 +19,14 @@ test_that("errors on invalid subsetting vectors", {
 
 test_that("function at is passed names", {
   x <- list(a = 1, B = 1, c = 1)
-  expect_equal(where_at(x, ~ .x %in% LETTERS), c(FALSE, TRUE, FALSE))
-  expect_equal(where_at(x, ~ intersect(.x, LETTERS)), c(FALSE, TRUE, FALSE))
+  expect_equal(where_at(x, \(.x) .x %in% LETTERS), c(FALSE, TRUE, FALSE))
+  expect_equal(where_at(x, \(.x) intersect(.x, LETTERS)), c(FALSE, TRUE, FALSE))
 })
 
 test_that("where_at works with unnamed input", {
   x <- list(1, 1, 1)
   expect_equal(where_at(x, letters), rep(FALSE, 3))
-  expect_equal(where_at(x, ~ intersect(.x, LETTERS)), rep(FALSE, 3))
+  expect_equal(where_at(x, \(.x) intersect(.x, LETTERS)), rep(FALSE, 3))
 })
 
 test_that("validates its inputs", {
@@ -34,10 +34,9 @@ test_that("validates its inputs", {
   expect_snapshot(where_at(x, list()), error = TRUE)
 })
 
-test_that("tidyselect `at` is deprecated", {
-  skip_if_not_installed("tidyselect")
-  expect_snapshot({
-    . <- where_at(data.frame(x = 1), vars("x"), user_env = globalenv())
+test_that("tidyselect `at` is defunct", {
+  expect_snapshot(error = TRUE, {
+    where_at(data.frame(x = 1), quos(x))
   })
 })
 

@@ -24,36 +24,50 @@ test_that("lmap() returns a data frame if input is a data frame", {
 })
 
 test_that("lmap() can increase and decrease elements", {
-  out <- lmap(list(0, 1, 2), ~ as.list(rep(.x, .x)))
+  out <- lmap(list(0, 1, 2), \(.x) as.list(rep(.x, .x)))
   expect_equal(out, list(1, 2, 2))
 })
 
 test_that("lmap_at() only affects selected elements", {
-  out <- lmap_at(list(0, 1, 2), c(1, 3), ~ as.list(rep(.x, .x)))
+  out <- lmap_at(list(0, 1, 2), c(1, 3), \(.x) as.list(rep(.x, .x)))
   expect_equal(out, list(1, 2, 2))
 
-  out <- lmap_at(list(0, 1, 2), c(2, 3), ~ as.list(rep(.x, .x)))
+  out <- lmap_at(list(0, 1, 2), c(2, 3), \(.x) as.list(rep(.x, .x)))
   expect_equal(out, list(0, 1, 2, 2))
-})
-
-test_that("lmap_at can use tidyselect", {
-  skip_if_not_installed("tidyselect")
-  local_options(lifecycle_verbosity = "quiet")
-
-  x <- lmap_at(mtcars, vars(tidyselect::contains("vs")), ~ .x + 10)
-  expect_equal(x$vs[1], 10)
 })
 
 test_that("`.else` preserves false elements", {
   x <- list("a", 99)
-  out <- lmap_if(x, is.character, ~ list(1, 2), .else = ~ list(3, 4))
+  out <- lmap_if(x, is.character, \(.x) list(1, 2), .else = \(.x) list(3, 4))
   expect_equal(out, list(1, 2, 3, 4))
 })
 
 test_that("validates inputs", {
   expect_snapshot(error = TRUE, {
-    lmap(list(1), ~1)
+    lmap(list(1), \(.x) 1)
     lmap(list(1), environment())
-    lmap(list(1), ~1, .else = environment())
   })
+})
+
+test_that("passing .ind parameter to lmap() results in an error", {
+  expect_snapshot(lmap(1, .ind = FALSE), error = TRUE)
+})
+
+test_that("passing .else parameter to lmap_at() results in an error", {
+  x <- list(a = 1, b = 2, c = 3, d = 4)
+  expect_snapshot(
+    lmap_at(x, "c", \(x) list(1), .else = \(x) list(NULL)),
+    error = TRUE
+  )
+})
+
+test_that("lmap functions show progress", {
+  x <- list(a = 1, b = 2)
+  expect_no_error(lmap(x, as.list, .progress = TRUE))
+  expect_no_error(lmap_if(x, is.double, as.list, .progress = TRUE))
+  expect_no_error(lmap_at(x, 1, as.list, .progress = TRUE))
+})
+
+test_that("lmap checks .progress", {
+  expect_snapshot(lmap(list(1), as.list, .progress = 1), error = TRUE)
 })

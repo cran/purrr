@@ -10,17 +10,21 @@
 #'
 #'   * A named function.
 #'   * An anonymous function, e.g. `\(x, y) x + y` or `function(x, y) x + y`.
-#'   * A formula, e.g. `~ .x + .y`. Use `.x` to refer to the current
-#'     element of `x` and `.y` to refer to the current element of `y`.
-#'     No longer recommended.
 #'
-#'   `r lifecycle::badge("experimental")`
 #'
 #'   Wrap a function with [in_parallel()] to declare that it should be performed
 #'   in parallel. See [in_parallel()] for more details.
 #'   Use of `...` is not permitted in this context.
 #' @inheritParams map
 #' @inherit map return
+#' @details
+#' `.f` is called once for each position in `.x` and `.y`, as
+#' `.f(.x[[1]], .y[[1]], ...), .f(.x[[2]], .y[[2]], ...), ...`.
+#'
+#' Note in particular that:
+#'
+#' * `.x` and `.y` are subset with `[[`, using the `[[` method if they have one.
+#' * The names of `.x` and `.y` are not passed to `.f`.
 #' @family map variants
 #' @export
 #' @examples
@@ -36,27 +40,27 @@
 #' mods <- by_cyl |> map(\(df) lm(mpg ~ wt, data = df))
 #' map2(mods, by_cyl, predict)
 map2 <- function(.x, .y, .f, ..., .progress = FALSE) {
-  map2_("list", .x, .y, .f, ..., .progress = .progress)
+  map2_(.type = "list", .x, .y, .f, ..., .progress = .progress)
 }
 #' @export
 #' @rdname map2
 map2_lgl <- function(.x, .y, .f, ..., .progress = FALSE) {
-  map2_("logical", .x, .y, .f, ..., .progress = .progress)
+  map2_(.type = "logical", .x, .y, .f, ..., .progress = .progress)
 }
 #' @export
 #' @rdname map2
 map2_int <- function(.x, .y, .f, ..., .progress = FALSE) {
-  map2_("integer", .x, .y, .f, ..., .progress = .progress)
+  map2_(.type = "integer", .x, .y, .f, ..., .progress = .progress)
 }
 #' @export
 #' @rdname map2
 map2_dbl <- function(.x, .y, .f, ..., .progress = FALSE) {
-  map2_("double", .x, .y, .f, ..., .progress = .progress)
+  map2_(.type = "double", .x, .y, .f, ..., .progress = .progress)
 }
 #' @export
 #' @rdname map2
 map2_chr <- function(.x, .y, .f, ..., .progress = FALSE) {
-  map2_("character", .x, .y, .f, ..., .progress = .progress)
+  map2_(.type = "character", .x, .y, .f, ..., .progress = .progress)
 }
 
 map2_ <- function(
@@ -69,12 +73,6 @@ map2_ <- function(
   .purrr_user_env = caller_env(2),
   .purrr_error_call = caller_env()
 ) {
-  .progress <- as_progress(
-    .progress,
-    user_env = .purrr_user_env,
-    caller_env = .purrr_error_call
-  )
-
   .x <- vctrs_vec_compat(.x, .purrr_user_env)
   .y <- vctrs_vec_compat(.y, .purrr_user_env)
 
@@ -87,6 +85,13 @@ map2_ <- function(
   )
   .x <- args$.x
   .y <- args$.y
+
+  .progress <- as_progress(
+    .progress,
+    total = n,
+    user_env = .purrr_user_env,
+    error_call = .purrr_error_call
+  )
 
   names <- vec_names(.x)
 
@@ -105,7 +110,17 @@ map2_ <- function(
     i = i,
     names = names,
     error_call = .purrr_error_call,
-    call_with_cleanup(map2_impl, environment(), .type, .progress, n, names, i)
+    .Call(
+      map2_impl,
+      .x,
+      .y,
+      environment(),
+      .type,
+      .progress,
+      n,
+      names,
+      i
+    )
   )
 }
 

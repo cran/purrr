@@ -49,22 +49,37 @@ out <- map(by_cyl, in_parallel(\(df) my_lm(mpg ~ disp, data = df)))
 })
 
 ## -----------------------------------------------------------------------------
-out <- map(by_cyl, in_parallel(\(df) my_lm(mpg ~ disp, data = df), my_lm = my_lm))
+out <- map(
+  by_cyl,
+  in_parallel(\(df) my_lm(mpg ~ disp, data = df), my_lm = my_lm)
+)
 
 ## -----------------------------------------------------------------------------
 mirai::daemons(0)
 
 ## -----------------------------------------------------------------------------
+try({
 mtcars |>
   split(mtcars$cyl) |> # from base R
   map(\(df) lm(mpg ~ wt, data = df)) |>
   map(summary) |>
   map_dbl(\(x) x$r.squared)
 
+dates <- c("2026-01-15 00:01:00", "2026-03-02 00:15:00", "2026-09-17 01:00:00")
+# Convert characters to datetime
+map_vec(dates, \(x) as.POSIXct(x, tz = "UTC"))
+
+# Stricter type compatibility checking than sapply
+sapply(list(1, "a", TRUE), identity)
+#> [1] "1"    "a"    "TRUE"
+# Throws error due to incompatible types
+map_vec(list(1, "a", TRUE), identity)
+})
+
 ## -----------------------------------------------------------------------------
-xs <- map(1:8, ~ runif(10))
+xs <- map(1:8, \(.x) runif(10))
 xs[[1]][[1]] <- NA
-ws <- map(1:8, ~ rpois(10, 5) + 1)
+ws <- map(1:8, \(.x) rpois(10, 5) + 1)
 
 ## -----------------------------------------------------------------------------
 map_dbl(xs, mean)
@@ -94,4 +109,22 @@ x |> discard(is.numeric) |> str()
 x |> every(\(x) length(x) > 10)
 x |> some(\(x) length(x) > 10)
 x |> none(\(x) length(x) == 0)
+
+## -----------------------------------------------------------------------------
+# list_c() combines list elements into a single vector
+list(1:3, 4:6, 7:9) |> list_c()
+
+# list_rbind() combines a list of data frames on top of each other into a single data frame
+list(
+  data.frame(x = 1:3),
+  data.frame(x = 4:6)
+) |>
+  list_rbind()
+
+# list_cbind() places a list of data frames side by side
+list(
+  data.frame(x = 1:3),
+  data.frame(y = 4:6)
+) |>
+  list_cbind()
 

@@ -12,8 +12,6 @@ or \code{FALSE}) specified in one of the following ways:
 \itemize{
 \item A named function, e.g. \code{is.character}.
 \item An anonymous function, e.g. \verb{\\(x) all(x < 0)} or \code{function(x) all(x < 0)}.
-\item A formula, e.g. \code{~ all(.x < 0)}. Use \code{.x} to refer to the first argument.
-No longer recommended.
 }}
 }
 \value{
@@ -29,21 +27,21 @@ in a package, be sure to read \link{faq-adverbs-export}.
 }
 
 \examples{
-x <- list(x = 1:10, y = rbernoulli(10), z = letters)
+x <- list(x = 1:10, y = runif(10) > 0.5, z = letters)
 x |> keep(is.numeric) |> names()
 x |> keep(negate(is.numeric)) |> names()
 # Same as
 x |> discard(is.numeric)
 }
 \seealso{
-Other adverbs: 
-\code{\link{auto_browse}()},
-\code{\link{compose}()},
-\code{\link{insistently}()},
-\code{\link{partial}()},
-\code{\link{possibly}()},
-\code{\link{quietly}()},
-\code{\link{safely}()},
-\code{\link{slowly}()}
+Other adverbs:
+\code{\link[=auto_browse]{auto_browse()}},
+\code{\link[=compose]{compose()}},
+\code{\link[=insistently]{insistently()}},
+\code{\link[=partial]{partial()}},
+\code{\link[=possibly]{possibly()}},
+\code{\link[=quietly]{quietly()}},
+\code{\link[=safely]{safely()}},
+\code{\link[=slowly]{slowly()}}
 }
 \concept{adverbs}

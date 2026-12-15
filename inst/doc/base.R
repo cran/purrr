@@ -88,7 +88,7 @@ invisible(lapply(samples, function(s) {
 }))
 
 ## ----fig.show='hide'----------------------------------------------------------
-walk(samples, ~ hist(.x, xlab = "value", main = ""))
+walk(samples, \(.x) hist(.x, xlab = "value", main = ""))
 
 ## -----------------------------------------------------------------------------
 set.seed(2020)
